@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="imagenes/icono.png">
+    <title>WITCHMATA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: 
+                radial-gradient(ellipse at top, rgba(138, 43, 226, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(255, 20, 147, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #0a0520 0%, #1a0a3e 40%, #2d1b4e 70%, #1a0a3e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                radial-gradient(1px 1px at 15% 60%, white, transparent),
+                radial-gradient(1px 1px at 70% 20%, rgba(255, 100, 220, 0.8), transparent),
+                radial-gradient(2px 2px at 40% 40%, rgba(193, 104, 237, 0.6), transparent);
+            background-size: 200% 200%;
+            animation: twinkle 4s ease-in-out infinite;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 30% 50%, rgba(193, 104, 237, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 70% 50%, rgba(255, 100, 220, 0.1) 0%, transparent 25%);
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes rotateGlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(193, 104, 237, 0.8);
+            position: relative;
+            z-index: 1;
+            animation: floatTitle 3s ease-in-out infinite;
+        }
+        
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #ff64dc;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-shadow: 
+                0 0 10px rgba(255, 100, 220, 0.8),
+                0 0 20px rgba(193, 104, 237, 0.6),
+                0 0 30px rgba(193, 104, 237, 0.4);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            color: #dc78ff;
+            text-shadow: 0 0 10px rgba(220, 120, 255, 0.6);
+        }
+        
+        .game-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ventana {
+            background: rgba(10, 5, 15, 0.9);
+            border: 4px solid #c168ed;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 
+                0 0 40px rgba(193, 104, 237, 0.6),
+                inset 0 0 20px rgba(193, 104, 237, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .ventana:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 0 60px rgba(193, 104, 237, 0.8),
+                inset 0 0 30px rgba(193, 104, 237, 0.2);
+        }
+        
+        .ventana-automata {
+            width: 550px;
+            height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ventana-brujita {
+            width: 550px;
+            height: 550px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ventana-brujita img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        
+        .titulo-ventana {
+            text-align: center;
+            color: #ffb450;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 180, 80, 0.6);
+        }
+        
+        #canvasAutomata {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+        
+        .controles {
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* Aumentado para más espacio */
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            margin-top: 20px; /* Espacio adicional arriba */
+        }
+        
+        .fila-botones {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .boton {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            border: 3px solid;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .boton::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .boton:hover::before {
+            left: 100%;
+        }
+        
+        .boton:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 8px 25px rgba(193, 104, 237, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.2);
+        }
+        
+        .boton:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        .boton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            filter: grayscale(0.5);
+        }
+        
+        .btn-invocar {
+            background: linear-gradient(135deg, #dc78ff 0%, #c168ed 50%, #a050d0 100%);
+            border-color: #ff64dc;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(220, 120, 255, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-invocar:hover {
+            box-shadow: 
+                0 8px 25px rgba(220, 120, 255, 0.7),
+                0 0 30px rgba(220, 120, 255, 0.5);
+        }
+        
+        .btn-fuego {
+            background: linear-gradient(135deg, #ff6b35 0%, #ff4500 50%, #d63600 100%);
+            border-color: #ff8c00;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(255, 107, 53, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-fuego:hover {
+            box-shadow: 
+                0 8px 25px rgba(255, 107, 53, 0.7),
+                0 0 30px rgba(255, 69, 0, 0.5);
+        }
+        
+        .btn-aire {
+            background: linear-gradient(135deg, #78beff 0%, #4a9eff 50%, #2080ff 100%);
+            border-color: #00bfff;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(120, 190, 255, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-aire:hover {
+            box-shadow: 
+                0 8px 25px rgba(120, 190, 255, 0.7),
+                0 0 30px rgba(74, 158, 255, 0.5);
+        }
+        
+        .btn-agua {
+            background: linear-gradient(135deg, #4dd0e1 0%, #0097a7 50%, #00796b 100%);
+            border-color: #00acc1;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(77, 208, 225, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-agua:hover {
+            box-shadow: 
+                0 8px 25px rgba(77, 208, 225, 0.7),
+                0 0 30px rgba(0, 151, 167, 0.5);
+        }
+        
+        .btn-sellar {
+            background: linear-gradient(135deg, #ffb450 0%, #ffa500 50%, #ff8c00 100%);
+            border-color: #ffd700;
+            color: #000;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(255, 180, 80, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-sellar:hover {
+            box-shadow: 
+                0 8px 25px rgba(255, 180, 80, 0.7),
+                0 0 30px rgba(255, 165, 0, 0.5);
+        }
+        
+        .btn-lanzar {
+            background: linear-gradient(135deg, #8fffa4 0%, #4caf50 50%, #2e7d32 100%);
+            border-color: #00e676;
+            color: #000;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(143, 255, 164, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+            animation: pulseGreen 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGreen {
+            0%, 100% { box-shadow: 
+                0 4px 15px rgba(143, 255, 164, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+            50% { box-shadow: 
+                0 4px 25px rgba(143, 255, 164, 0.7),
+                0 0 20px rgba(76, 175, 80, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+        }
+        
+        .btn-lanzar:hover {
+            box-shadow: 
+                0 8px 25px rgba(143, 255, 164, 0.7),
+                0 0 30px rgba(76, 175, 80, 0.5);
+            animation: none;
+        }
+        
+        .btn-ayuda {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+            border-color: #ba68c8;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+        
+        .btn-reiniciar {
+            background: linear-gradient(135deg, #607d8b, #455a64);
+            border-color: #90a4ae;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+        
+        .cuadro-mensajes {
+            background: rgba(10, 5, 15, 0.95);
+            border: 3px solid #c168ed;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 1000px;
+            box-shadow: 
+                0 0 30px rgba(193, 104, 237, 0.5),
+                inset 0 0 20px rgba(193, 104, 237, 0.1);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            margin-bottom: 25px; /* Espacio adicional abajo */
+        }
+        
+        .mensaje-titulo {
+            color: #ffb450;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .mensaje-contenido {
+            color: #b4b4dc;
+            font-size: 1em;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mensaje-exito {
+            color: #8fffa4;
+            font-size: 1.3em;
+            text-shadow: 0 0 10px rgba(143, 255, 164, 0.8);
+        }
+        
+        .mensaje-fallo {
+            color: #ff6b6b;
+            font-size: 1.3em;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.8);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-contenido {
+            background: linear-gradient(135deg, #1a0a3e, #0a0520);
+            border: 4px solid #c168ed;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(193, 104, 237, 0.8);
+        }
+        
+        .modal-titulo {
+            color: #ff64dc;
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-texto {
+            color: #b4b4dc;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        .modal-seccion {
+            background: rgba(193, 104, 237, 0.1);
+            border-left: 4px solid #ffb450;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .btn-cerrar-modal {
+            background: #ff64dc;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 0;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .btn-cerrar-modal:hover {
+            background: #ff4dcc;
+        }
+        
+        .estado-indicador {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        
+        .pila-hechizo {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #c168ed;
+            border-radius: 8px;
+            padding: 10px;
+            max-width: 150px;
+        }
+        
+        .pila-titulo {
+            color: #ffb450;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .pila-items {
+            color: #b4b4dc;
+            font-size: 0.8em;
+        }
+        
+        .control-volumen {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(10, 5, 15, 0.9);
+            border: 2px solid #c168ed;
+            border-radius: 8px;
+            padding: 10px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-volumen label {
+            color: #ffb450;
+            font-size: 0.9em;
+        }
+        
+        .control-volumen input {
+            width: 80px;
+        }
+        
+        .efecto-onda {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            animation: onda 1s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes onda {
+            0% {
+                transform: scale(0.1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .game-container {
+                flex-direction: column;
+            }
+            
+            .ventana-automata, .ventana-brujita {
+                width: 100%;
+                max-width: 550px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado -->
+    <header>
+        <h1>🔮 WITCHMATA 🔮</h1>
+        <div class="subtitle">Manual de Invocación de Autómatas Arcanos</div>
+    </header>
+    
+    <!-- Contenedor principal del juego -->
+    <div class="game-container">
+        <!-- Ventana del Autómata -->
+        <div class="ventana ventana-automata">
+            <canvas id="canvasAutomata"></canvas>
+        </div>
+        
+        <!-- Ventana de la Brujita -->
+        <div class="ventana ventana-brujita">
+            <img id="imagenBrujita" src="" alt="Brujita">
+            <div class="pila-hechizo">
+                <div class="pila-titulo">Secuencia:</div>
+                <div class="pila-items" id="pilaDisplay">Vacía</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cuadro de mensajes -->
+    <div class="cuadro-mensajes">
+        <div class="mensaje-titulo">Estado del Hechizo</div>
+        <div class="mensaje-contenido" id="mensajeEstado">
+            Construye tu secuencia de hechizo usando los botones. Al presionar Lanzar, el autómata validará tu secuencia...
+        </div>
+    </div>
+    
+    <!-- Controles -->
+    <div class="controles">
+        <div class="fila-botones">
+            <button class="boton btn-invocar" onclick="accionInvocar()">🔮 Invocar</button>
+            <button class="boton btn-fuego" onclick="accionElemento('fuego')">🔥 Fuego</button>
+            <button class="boton btn-aire" onclick="accionElemento('aire')">💨 Aire</button>
+            <button class="boton btn-agua" onclick="accionElemento('agua')">💧 Agua</button>
+        </div>
+        <div class="fila-botones">
+            <button class="boton btn-sellar" onclick="accionSellar()">⭐ Sellar</button>
+            <button class="boton btn-lanzar" onclick="accionLanzar()">✨ Lanzar</button>
+            <button class="boton btn-ayuda" onclick="mostrarAyuda()">❓ Ayuda</button>
+            <button class="boton btn-reiniciar" onclick="reiniciarJuego()">🔄 Reiniciar</button>
+        </div>
+    </div>
+    
+    <!-- Control de volumen -->
+    <div class="control-volumen">
+        <label for="volumen">Volumen:</label>
+        <input type="range" id="volumen" min="0" max="1" step="0.1" value="0.5">
+    </div>
+    
+    <!-- Modal de Ayuda -->
+    <div class="modal" id="modalAyuda">
+        <div class="modal-contenido">
+            <h2 class="modal-titulo">✨ GRIMORIO DE HECHIZOS ✨</h2>
+            
+            <div class="modal-texto">
+                <strong>¡Bienvenido/a, aprendiz de mago/a!</strong><br>
+                Este autómata mágico te ayudará a crear hechizos poderosos.
+            </div>
+            
+            <div class="modal-seccion">
+                <strong>🎯 OBJETIVO:</strong><br>
+                Debes crear una secuencia de acciones válida siguiendo las reglas del autómata.
+                Construye tu secuencia libremente y cuando estés listo, presiona <strong>Lanzar</strong>
+                para ver si tu hechizo funciona.
+            </div>
+            
+            <div class="modal-seccion">
+                <strong>🔮 ACCIONES DISPONIBLES:</strong><br>
+                • <strong>Invocar:</strong> Inicia el círculo mágico<br>
+                • <strong>Elementos:</strong> Fuego, Aire o Agua<br>
+                • <strong>Sellar:</strong> Cierra el patrón energético<br>
+                • <strong>Lanzar:</strong> Ejecuta y valida el hechizo
+            </div>
+            
+            <div class="modal-seccion">
+                <strong>💡 PISTAS:</strong><br>
+                • Observa el autómata para entender el flujo de estados<br>
+                • Cada color representa un estado diferente<br>
+                • Las flechas indican las transiciones permitidas<br>
+                • Experimenta y aprende de tus errores
+            </div>
+            
+            <div class="modal-texto">
+                <strong>✨ ¡Descubre la secuencia correcta por tu cuenta!</strong>
+            </div>
+            
+            <button class="btn-cerrar-modal" onclick="cerrarAyuda()">¡ENTENDIDO!</button>
+        </div>
+    </div>
+    
+    <script>
+        // ============================================
+        // CONFIGURACIÓN DEL AUTÓMATA
+        // ============================================
+        
+        const ESTADOS = {
+            INICIAL: 'q_inicial',
+            Q0: 'q0',
+            Q1: 'q1',
+            Q2: 'q2',
+            Q3: 'q3',
+            QF: 'qf'
+        };
+        
+        let estadoActual = ESTADOS.INICIAL;
+        let pilaHechizo = [];
+        let animacionActiva = false;
+        let recorriendoAutomata = false;
+        let magicParticles = [];
+        let sparkParticles = [];
+        let frame = 0;
+        
+        // ============================================
+        // SISTEMA DE SONIDOS
+        // ============================================
+        
+        const sonidos = {
+            fondo: new Audio('sonidos/fondo.mp3'),
+            invocar: new Audio('sonidos/invocar.mp3'),
+            elemento: new Audio('sonidos/elemento.mp3'),
+            batir: new Audio('sonidos/batir.mp3'),
+            good: new Audio('sonidos/good.mp3'),
+            bad: new Audio('sonidos/bad.mp3'),
+            boton: new Audio('sonidos/boton.mp3')
+        };
+
+        function sonidoBoton() {
+            sonidos.boton.currentTime = 0;
+            sonidos.boton.play();
+        } 
+        
+        // Configurar sonido de fondo en loop
+        sonidos.fondo.loop = true;
+        sonidos.fondo.volume = 0.3; // Volumen bajo para música de fondo
+        
+        // Función para actualizar volumen de todos los sonidos
+        function actualizarVolumen() {
+            const volumen = document.getElementById('volumen').value;
+            for (const sonido in sonidos) {
+                if (sonido !== 'fondo') {
+                    sonidos[sonido].volume = volumen;
+                }
+            }
+            sonidos.fondo.volume = volumen * 0.3; // Fondo siempre más bajo
+        }
+        
+        // Iniciar sonido de fondo cuando la página cargue
+        window.addEventListener('load', function() {
+            sonidos.fondo.play().catch(e => console.log("Error reproduciendo sonido de fondo:", e));
+            actualizarVolumen();
+        });
+        
+        // Actualizar volumen cuando cambie el control
+        document.getElementById('volumen').addEventListener('input', actualizarVolumen);
+        
+        // ============================================
+        // SISTEMA DE IMÁGENES (PLACEHOLDER)
+        // ============================================
+        
+        // Rutas de las imágenes en la carpeta imagenes/
+        const IMAGENES = {
+            base: 'imagenes/base.png',
+            invocando1: 'imagenes/invocando1.png',
+            invocando2: 'imagenes/invocando2.png',
+            vertiendo1: 'imagenes/vertiendo1.png',
+            vertiendo2: 'imagenes/vertiendo2.png',
+            vertiendo3: 'imagenes/vertiendo3.png',
+            vertiendo4: 'imagenes/vertiendo4.png',
+            batiendo1: 'imagenes/batiendo1.png',
+            batiendo2: 'imagenes/batiendo2.png',
+            celebracion: 'imagenes/celebrando.png',
+            fallo: 'imagenes/fallo.png'
+        };
+        
+        // ============================================
+        // CLASE DE PARTÍCULAS MÁGICAS
+        // ============================================
+        
+        class MagicParticle {
+            constructor(x, y, color, type = 'spark') {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.angle = Math.random() * Math.PI * 2;
+                this.speed = Math.random() * 2 + 1;
+                this.distance = 0;
+                this.life = 100;
+                this.maxLife = 100;
+                this.size = Math.random() * 3 + 2;
+                this.color = color || '#ffffff';
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.2;
+            }
+            
+            update() {
+                this.life -= 1.5;
+                this.distance += this.speed;
+                this.rotation += this.rotSpeed;
+                this.y -= 0.5; // Flotar hacia arriba
+            }
+            
+            draw(ctx) {
+                if (this.life <= 0) return;
+                
+                const alpha = this.life / this.maxLife;
+                const x = this.x + Math.cos(this.angle) * this.distance;
+                const y = this.y + Math.sin(this.angle) * this.distance;
+                
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                
+                if (this.type === 'star') {
+                    ctx.translate(x, y);
+                    ctx.rotate(this.rotation);
+                    this.drawStar(ctx, 0, 0, 5, this.size, this.size / 2);
+                } else {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+            
+            drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                for (let i = 0; i < spikes * 2; i++) {
+                    const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                    const angle = (Math.PI / spikes) * i;
+                    const x = cx + Math.cos(angle) * radius;
+                    const y = cy + Math.sin(angle) * radius;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+        
+        // ============================================
+        // FUNCIONES DE ANIMACIÓN
+        // ============================================
+        
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        function crearEfectoOnda(x, y, color) {
+            const onda = document.createElement('div');
+            onda.className = 'efecto-onda';
+            onda.style.left = (x - 10) + 'px';
+            onda.style.top = (y - 10) + 'px';
+            onda.style.borderColor = color;
+            document.body.appendChild(onda);
+            
+            setTimeout(() => {
+                document.body.removeChild(onda);
+            }, 1000);
+        }
+        
+        async function mostrarSecuenciaImagenes(imagenes) {
+            const img = document.getElementById('imagenBrujita');
+            for (const nombreImagen of imagenes) {
+                img.src = IMAGENES[nombreImagen];
+                await sleep(400); // 400ms por imagen
+            }
+        }
+        
+        async function animacionInvocar() {
+            // Reproducir sonido de invocar
+            sonidos.invocar.currentTime = 0;
+            sonidos.invocar.play();
+            
+            await mostrarSecuenciaImagenes(['invocando1', 'invocando2', 'base']);
+        }
+        
+        async function animacionPrimerElemento() {
+            // Reproducir sonido de elemento
+            sonidos.elemento.currentTime = 0;
+            sonidos.elemento.play();
+            
+            await mostrarSecuenciaImagenes(['vertiendo1', 'vertiendo2', 'base']);
+        }
+        
+        async function animacionSegundoElemento() {
+            // Reproducir sonido de elemento
+            sonidos.elemento.currentTime = 0;
+            sonidos.elemento.play();
+            
+            await mostrarSecuenciaImagenes(['vertiendo3', 'vertiendo4', 'base']);
+        }
+        
+        async function animacionSellar() {
+            // Reproducir sonido de batir
+            sonidos.batir.currentTime = 0;
+            sonidos.batir.play();
+            
+            await mostrarSecuenciaImagenes(['batiendo1', 'batiendo2', 'base']);
+        }
+        
+        async function animacionExito() {
+            // Reproducir sonido de éxito
+            sonidos.good.currentTime = 0;
+            sonidos.good.play();
+            
+            await mostrarSecuenciaImagenes(['celebracion']);
+            await sleep(2000);
+            document.getElementById('imagenBrujita').src = IMAGENES.base;
+        }
+        
+        async function animacionFallo() {
+            // Reproducir sonido de fallo
+            sonidos.bad.currentTime = 0;
+            sonidos.bad.play();
+            
+            await mostrarSecuenciaImagenes(['fallo']);
+            await sleep(2000);
+            document.getElementById('imagenBrujita').src = IMAGENES.base;
+        }
+        
+        // ============================================
+        // LÓGICA DEL AUTÓMATA
+        // ============================================
+        
+        function crearParticulasEstado(x, y, color) {
+            for (let i = 0; i < 15; i++) {
+                magicParticles.push(new MagicParticle(x, y, color, Math.random() > 0.5 ? 'star' : 'spark'));
+            }
+            crearEfectoOnda(x, y, color);
+        }
+        
+        function actualizarMensaje(texto, esExito = false, esFallo = false) {
+            const mensajeDiv = document.getElementById('mensajeEstado');
+            mensajeDiv.innerHTML = texto;
+            
+            if (esExito) {
+                mensajeDiv.className = 'mensaje-contenido mensaje-exito';
+            } else if (esFallo) {
+                mensajeDiv.className = 'mensaje-contenido mensaje-fallo';
+            } else {
+                mensajeDiv.className = 'mensaje-contenido';
+            }
+        }
+        
+        function actualizarPila() {
+            const pilaDisplay = document.getElementById('pilaDisplay');
+            if (pilaHechizo.length === 0) {
+                pilaDisplay.textContent = 'Vacía';
+            } else {
+                pilaDisplay.innerHTML = pilaHechizo.map((item, i) => 
+                    `${i + 1}. ${item.charAt(0).toUpperCase() + item.slice(1)}`
+                ).join('<br>');
+            }
+        }
+        
+        function actualizarBotones() {
+            // Solo deshabilitar botones durante el recorrido del autómata
+            const botones = document.querySelectorAll('.boton:not(.btn-ayuda):not(.btn-reiniciar)');
+            botones.forEach(btn => {
+                btn.disabled = recorriendoAutomata;
+            });
+        }
+        
+        async function accionInvocar() {
+            sonidoBoton();
+            if (recorriendoAutomata) return;
+            
+            pilaHechizo.push('invocar');
+            actualizarPila();
+            actualizarMensaje('🔮 Invocar agregado a la secuencia.');
+        }
+        
+        async function accionElemento(elemento) {
+            sonidoBoton();
+            if (recorriendoAutomata) return;
+            
+            pilaHechizo.push(elemento);
+            actualizarPila();
+            actualizarMensaje(`Elemento ${elemento.toUpperCase()} agregado a la secuencia.`);
+        }
+        
+        async function accionSellar() {
+            sonidoBoton();
+            if (recorriendoAutomata) return;
+            
+            pilaHechizo.push('sellar');
+            actualizarPila();
+            actualizarMensaje('⭐ Sellar agregado a la secuencia.');
+        }
+        
+        async function accionLanzar() {
+            sonidoBoton();
+            if (recorriendoAutomata) return;
+            if (pilaHechizo.length === 0) {
+                actualizarMensaje('⚠️ No hay acciones en la secuencia. Agrega acciones antes de lanzar.');
+                return;
+            }
+            
+            recorriendoAutomata = true;
+            actualizarBotones();
+            actualizarMensaje('✨ Comenzando recorrido del autómata...');
+            await sleep(800);
+            
+            // Reiniciar el estado del autómata
+            estadoActual = ESTADOS.INICIAL;
+            let exito = true;
+            
+            // Obtener posiciones de los estados para las partículas
+            const centerX = 255;
+            const centerY = 255;
+            const radius = 140;
+            const estadosPosiciones = {
+                q0: { x: centerX, y: centerY - radius, color: '#dc78ff' },
+                q1: { 
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 2 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 2 * Math.PI / 5),
+                    color: '#ff64dc'
+                },
+                q2: { 
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 4 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 4 * Math.PI / 5),
+                    color: '#78beff'
+                },
+                q3: { 
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 6 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 6 * Math.PI / 5),
+                    color: '#ffb450'
+                },
+                qf: { 
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 8 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 8 * Math.PI / 5),
+                    color: '#8fffa4'
+                }
+            };
+            
+            // Recorrer cada acción en la pila
+            for (let i = 0; i < pilaHechizo.length; i++) {
+                const accion = pilaHechizo[i];
+                actualizarMensaje(`🔄 Procesando paso ${i + 1}: <strong>${accion.toUpperCase()}</strong>`);
+                
+                // Validar transición según el estado actual
+                if (accion === 'invocar') {
+                    if (estadoActual === ESTADOS.INICIAL) {
+                        // Iniciar animación y cambio de estado simultáneamente
+                        const animPromise = animacionInvocar();
+                        await sleep(200);
+                        estadoActual = ESTADOS.Q0;
+                        crearParticulasEstado(estadosPosiciones.q0.x, estadosPosiciones.q0.y, estadosPosiciones.q0.color);
+                        dibujarAutomata();
+                        await animPromise; // Esperar a que termine la animación
+                        actualizarMensaje('✅ Invocar correcto → Estado Q0');
+                    } else {
+                        exito = false;
+                        actualizarMensaje('❌ ERROR: Invocar solo es válido al inicio', false, true);
+                        break;
+                    }
+                } else if (['fuego', 'aire', 'agua'].includes(accion)) {
+                    if (estadoActual === ESTADOS.Q0) {
+                        const animPromise = animacionPrimerElemento();
+                        await sleep(200);
+                        estadoActual = ESTADOS.Q1;
+                        crearParticulasEstado(estadosPosiciones.q1.x, estadosPosiciones.q1.y, estadosPosiciones.q1.color);
+                        dibujarAutomata();
+                        await animPromise;
+                        actualizarMensaje(`✅ Primer elemento (${accion.toUpperCase()}) → Estado Q1`);
+                    } else if (estadoActual === ESTADOS.Q1) {
+                        const animPromise = animacionSegundoElemento();
+                        await sleep(200);
+                        estadoActual = ESTADOS.Q2;
+                        crearParticulasEstado(estadosPosiciones.q2.x, estadosPosiciones.q2.y, estadosPosiciones.q2.color);
+                        dibujarAutomata();
+                        await animPromise;
+                        actualizarMensaje(`✅ Segundo elemento (${accion.toUpperCase()}) → Estado Q2`);
+                    } else {
+                        exito = false;
+                        actualizarMensaje(`❌ ERROR: Elemento ${accion.toUpperCase()} no válido en estado actual`, false, true);
+                        break;
+                    }
+                } else if (accion === 'sellar') {
+                    if (estadoActual === ESTADOS.Q2) {
+                        const animPromise = animacionSellar();
+                        await sleep(200);
+                        estadoActual = ESTADOS.Q3;
+                        crearParticulasEstado(estadosPosiciones.q3.x, estadosPosiciones.q3.y, estadosPosiciones.q3.color);
+                        dibujarAutomata();
+                        await animPromise;
+                        actualizarMensaje('✅ Sellar correcto → Estado Q3');
+                    } else {
+                        exito = false;
+                        actualizarMensaje('❌ ERROR: Sellar solo es válido después de 2 elementos', false, true);
+                        break;
+                    }
+                }
+                
+                await sleep(400);
+            }
+            
+            // Validar estado final
+            if (exito && estadoActual === ESTADOS.Q3) {
+                estadoActual = ESTADOS.QF;
+                crearParticulasEstado(estadosPosiciones.qf.x, estadosPosiciones.qf.y, estadosPosiciones.qf.color);
+                // Crear explosión de partículas para el éxito
+                for (let i = 0; i < 30; i++) {
+                    magicParticles.push(new MagicParticle(
+                        estadosPosiciones.qf.x, 
+                        estadosPosiciones.qf.y, 
+                        ['#8fffa4', '#ffb450', '#dc78ff', '#ff64dc'][Math.floor(Math.random() * 4)],
+                        'star'
+                    ));
+                }
+                dibujarAutomata();
+                await sleep(300);
+                actualizarMensaje('🎉 <strong>¡HECHIZO EXITOSO!</strong> 🎉 Has completado la secuencia correctamente.', true, false);
+                await animacionExito();
+            } else {
+                actualizarMensaje('💥 <strong>HECHIZO FALLIDO</strong> 💥 La secuencia no cumple con el autómata.', false, true);
+                await animacionFallo();
+            }
+            
+            await sleep(2500);
+            recorriendoAutomata = false;
+            actualizarBotones();
+        }
+        
+        function validarSecuenciaCompleta() {
+            // Validar: invocar -> elemento -> elemento -> sellar -> lanzar
+            if (pilaHechizo.length !== 5) return false;
+            if (pilaHechizo[0] !== 'invocar') return false;
+            if (!['fuego', 'aire', 'agua'].includes(pilaHechizo[1])) return false;
+            if (!['fuego', 'aire', 'agua'].includes(pilaHechizo[2])) return false;
+            if (pilaHechizo[3] !== 'sellar') return false;
+            if (pilaHechizo[4] !== 'lanzar') return false;
+            return true;
+        }
+        
+        function reiniciarJuego() {
+            sonidoBoton();
+            if (recorriendoAutomata) return;
+            
+            estadoActual = ESTADOS.INICIAL;
+            pilaHechizo = [];
+            actualizarPila();
+            actualizarMensaje('🔄 Juego reiniciado. Construye tu secuencia de hechizo...');
+            actualizarBotones();
+            dibujarAutomata();
+            document.getElementById('imagenBrujita').src = IMAGENES.base;
+        }
+        
+        // ============================================
+        // DIBUJO DEL AUTÓMATA
+        // ============================================
+        
+        const canvas = document.getElementById('canvasAutomata');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 510;
+        canvas.height = 510;
+        
+        function dibujarAutomata() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Fondo con gradiente
+            const gradient = ctx.createRadialGradient(230, 210, 50, 230, 210, 250);
+            gradient.addColorStop(0, 'rgba(193, 104, 237, 0.1)');
+            gradient.addColorStop(1, 'rgba(10, 5, 15, 0.3)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Definir posiciones de estados en forma de pentágono
+            const centerX = 255;
+            const centerY = 255;
+            const radius = 140;
+            
+            const estados = [
+                { 
+                    nombre: 'q0', 
+                    label: 'Q0\nInvocar',
+                    x: centerX, 
+                    y: centerY - radius, 
+                    color: '#dc78ff',
+                    angulo: -Math.PI / 2 
+                },
+                { 
+                    nombre: 'q1', 
+                    label: 'Q1\nElem 1',
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 2 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 2 * Math.PI / 5), 
+                    color: '#ff64dc',
+                    angulo: -Math.PI / 2 + 2 * Math.PI / 5
+                },
+                { 
+                    nombre: 'q2', 
+                    label: 'Q2\nElem 2',
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 4 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 4 * Math.PI / 5), 
+                    color: '#78beff',
+                    angulo: -Math.PI / 2 + 4 * Math.PI / 5
+                },
+                { 
+                    nombre: 'q3', 
+                    label: 'Q3\nSellar',
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 6 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 6 * Math.PI / 5), 
+                    color: '#ffb450',
+                    angulo: -Math.PI / 2 + 6 * Math.PI / 5
+                },
+                { 
+                    nombre: 'qf', 
+                    label: 'Qf\nLanzar',
+                    x: centerX + radius * Math.cos(-Math.PI / 2 + 8 * Math.PI / 5), 
+                    y: centerY + radius * Math.sin(-Math.PI / 2 + 8 * Math.PI / 5), 
+                    color: '#8fffa4',
+                    angulo: -Math.PI / 2 + 8 * Math.PI / 5
+                }
+            ];
+            
+            // Dibujar líneas del pentágono con glow (sin cerrar el pentágono)
+            ctx.strokeStyle = '#c168ed';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#c168ed';
+            ctx.shadowBlur = 10;
+            
+            ctx.beginPath();
+            for (let i = 0; i < estados.length - 1; i++) {
+                const estado = estados[i];
+                if (i === 0) {
+                    ctx.moveTo(estado.x, estado.y);
+                } else {
+                    ctx.lineTo(estado.x, estado.y);
+                }
+            }
+            // No cerrar el camino para que Qf no conecte con Q0
+            ctx.lineTo(estados[estados.length - 1].x, estados[estados.length - 1].y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Dibujar flechas de transición
+            ctx.strokeStyle = '#c168ed';
+            ctx.lineWidth = 2.5;
+            
+            // Q0 → Q1 (Fuego/Aire/Agua)
+            dibujarFlechaPentagonal(estados[0].x, estados[0].y, estados[1].x, estados[1].y, 'F/A/Ag', 10);
+            
+            // Q1 → Q2 (Fuego/Aire/Agua)
+            dibujarFlechaPentagonal(estados[1].x, estados[1].y, estados[2].x, estados[2].y, 'F/A/Ag', 10);
+            
+            // Q2 → Q3 (Sellar)
+            dibujarFlechaPentagonal(estados[2].x, estados[2].y, estados[3].x, estados[3].y, 'Sellar', 10);
+            
+            // Q3 → Qf (Lanzar) - No hay flecha, es automático al validar
+            dibujarFlechaPentagonal(estados[3].x, estados[3].y, estados[4].x, estados[4].y, 'Lanzar', 10);
+            
+            // Dibujar estados (círculos)
+            estados.forEach(estado => {
+                const esActivo = 
+                    (estado.nombre === 'q0' && estadoActual === ESTADOS.Q0) ||
+                    (estado.nombre === 'q1' && estadoActual === ESTADOS.Q1) ||
+                    (estado.nombre === 'q2' && estadoActual === ESTADOS.Q2) ||
+                    (estado.nombre === 'q3' && estadoActual === ESTADOS.Q3) ||
+                    (estado.nombre === 'qf' && estadoActual === ESTADOS.QF);
+                
+                dibujarEstadoPentagonal(estado.x, estado.y, estado.label, estado.color, esActivo, estado.nombre === 'qf');
+            });
+            
+            // Flecha de inicio apuntando a Q0
+            const inicioX = centerX;
+            const inicioY = centerY - radius - 60;
+            ctx.strokeStyle = '#c168ed';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(inicioX, inicioY);
+            ctx.lineTo(inicioX, inicioY + 30);
+            ctx.stroke();
+            dibujarPuntaFlecha(inicioX, inicioY + 30, Math.PI / 2);
+            
+            ctx.fillStyle = '#ffb450';
+            ctx.font = 'bold 14px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('INICIO', inicioX, inicioY - 5);
+        }
+        
+        function dibujarEstadoPentagonal(x, y, label, color, esActivo, esEstadoFinal) {
+            const radio = 35;
+            
+            // Efecto de brillo si está activo
+            if (esActivo) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 25;
+                ctx.beginPath();
+                ctx.arc(x, y, radio + 5, 0, Math.PI * 2);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            
+            ctx.shadowBlur = 0;
+            
+            // Círculo del estado
+            ctx.beginPath();
+            ctx.arc(x, y, radio, 0, Math.PI * 2);
+            ctx.fillStyle = esActivo ? color : 'rgba(10, 5, 15, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = esActivo ? color : '#c168ed';
+            ctx.lineWidth = esActivo ? 4 : 2.5;
+            ctx.stroke();
+            
+            // Si es estado final, dibujar círculo doble
+            if (esEstadoFinal) {
+                ctx.beginPath();
+                ctx.arc(x, y, radio - 7, 0, Math.PI * 2);
+                ctx.strokeStyle = esActivo ? color : '#c168ed';
+                ctx.lineWidth = esActivo ? 3 : 2;
+                ctx.stroke();
+            }
+            
+            // Texto del estado
+            ctx.fillStyle = esActivo ? '#000' : '#fff';
+            ctx.font = 'bold 14px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const lines = label.split('\n');
+            const lineHeight = 16;
+            const startY = y - (lines.length - 1) * lineHeight / 2;
+            
+            lines.forEach((line, i) => {
+                ctx.fillText(line, x, startY + i * lineHeight);
+            });
+        }
+        
+        function dibujarFlechaPentagonal(x1, y1, x2, y2, etiqueta, offset) {
+            // Calcular punto medio y desplazarlo hacia afuera del pentágono
+            const mx = (x1 + x2) / 2;
+            const my = (y1 + y2) / 2;
+            
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const perpX = -dy;
+            const perpY = dx;
+            const len = Math.sqrt(perpX * perpX + perpY * perpY);
+            
+            const offsetX = (perpX / len) * offset;
+            const offsetY = (perpY / len) * offset;
+            
+            // Dibujar la flecha curvada
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo(mx + offsetX, my + offsetY, x2, y2);
+            ctx.stroke();
+            
+            // Dibujar punta de flecha
+            const angulo = Math.atan2(y2 - (my + offsetY), x2 - (mx + offsetX));
+            dibujarPuntaFlecha(x2, y2, angulo);
+            
+            // Dibujar etiqueta
+            if (etiqueta) {
+                ctx.fillStyle = '#0a0520';
+                const anchoEtiqueta = etiqueta === 'F/A/Ag' ? 55 : 50;
+                ctx.fillRect(mx + offsetX - anchoEtiqueta/2, my + offsetY - 10, anchoEtiqueta, 20);
+                
+                ctx.fillStyle = '#ffb450';
+                ctx.font = 'bold 11px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(etiqueta, mx + offsetX, my + offsetY);
+            }
+        }
+        
+        function dibujarPuntaFlecha(x, y, angulo) {
+            const tamano = 10;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(
+                x - tamano * Math.cos(angulo - Math.PI / 6),
+                y - tamano * Math.sin(angulo - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x - tamano * Math.cos(angulo + Math.PI / 6),
+                y - tamano * Math.sin(angulo + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fillStyle = '#c168ed';
+            ctx.fill();
+        }
+        
+        // ============================================
+        // MODAL DE AYUDA
+        // ============================================
+        
+        function mostrarAyuda() {
+            sonidoBoton();
+            document.getElementById('modalAyuda').classList.add('active');
+        }
+        
+        function cerrarAyuda() {
+            document.getElementById('modalAyuda').classList.remove('active');
+        }
+        
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        
+        function animationLoop() {
+            frame++;
+            
+            // Actualizar y dibujar partículas en el canvas del autómata
+            const ctx = canvas.getContext('2d');
+            
+            // Redibujar el autómata
+            dibujarAutomata();
+            
+            // Actualizar y dibujar partículas
+            magicParticles = magicParticles.filter(p => {
+                p.update();
+                p.draw(ctx);
+                return p.life > 0;
+            });
+            
+            sparkParticles = sparkParticles.filter(p => {
+                p.update();
+                p.draw(ctx);
+                return p.life > 0;
+            });
+            
+            requestAnimationFrame(animationLoop);
+        }
+        
+        window.onload = () => {
+            document.getElementById('imagenBrujita').src = IMAGENES.base;
+            dibujarAutomata();
+            actualizarBotones();
+            animationLoop(); // Iniciar el loop de animación
+        };
+    </script>
+</body>
+</html>
